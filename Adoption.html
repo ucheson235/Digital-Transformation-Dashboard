@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sun King – Adoption Growth Analysis</title>
+
+  <!-- Plotly (charts) -->
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+  <style>
+    /* Base */
+    :root{
+      --bg-grad: linear-gradient(135deg,#f0f4f8,#dbeafe);
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #1d4ed8;
+      --calc-accent: #c2410c;
+      --success: #10b981;
+      --danger: #ef4444;
+      --yellow: #ffcc00;
+      --card-bg: #ffffff;
+      --max-w: 1200px;
+    }
+
+    html,body{height:100%;margin:0;font-family:"Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg-grad);color:var(--text);-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+
+    /* Page wrapper */
+    .page-wrapper{
+      max-width:var(--max-w);
+      margin:0 auto;
+      padding:0 1rem 4rem;
+    }
+
+    /* Navbar */
+    nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:var(--yellow);
+      padding:1.25rem 2rem;
+      position:sticky;
+      top:0;
+      z-index:1000;
+      box-shadow:0 2px 6px rgba(0,0,0,0.06);
+    }
+    nav .logo img{height:40px;display:block}
+    nav ul{display:flex;gap:1.25rem;align-items:center;margin:0;padding:0;list-style:none}
+    nav ul li a{display:inline-block;padding:.35rem .5rem;border-radius:6px;text-decoration:none;font-weight:600;color:#111}
+    nav ul li a:hover{background:#111;color:var(--yellow)}
+
+    /* Responsive nav small */
+    .menu-toggle{display:none}
+    @media(max-width:768px){
+      .menu-toggle{display:flex;gap:.25rem;flex-direction:column;cursor:pointer}
+      nav ul{display:none;position:absolute;top:64px;right:0;background:var(--yellow);padding:1rem;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+      nav ul.show{display:flex;flex-direction:column}
+    }
+
+    header{padding:1rem 0;text-align:center;background:transparent;margin-top:.25rem}
+    header h1{margin:0;font-size:1.4rem;font-weight:700;color:var(--accent)}
+
+    /* Table */
+    .table-container{background:var(--card-bg);border-radius:12px;padding:1rem;margin:1.25rem 0;box-shadow:0 4px 14px rgba(15,23,42,0.04)}
+    .table-container h2{margin:0 0 .6rem 0;color:var(--accent);font-size:1.05rem}
+    .table-wrapper{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.95rem}
+    table thead th{background:#f3f4f6;padding:.75rem;border-bottom:1px solid #e6e9ef;font-weight:700}
+    table tbody td{padding:.6rem;text-align:center;border-bottom:1px solid #eef2f6}
+    table tbody tr:nth-child(even){background:#fafbfd}
+
+    /* Chart card */
+    .chart-container{margin:20px auto;max-width:900px;background:var(--card-bg);padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.06)}
+    .chart-container .chart-title{font-weight:700;color:var(--accent);margin-bottom:.5rem}
+
+    /* Calculation box (colored heading) */
+    .calc-box{margin:30px auto;max-width:700px;background:#fff7ed;padding:18px;border-radius:10px;border-left:6px solid var(--calc-accent);box-shadow:0 4px 14px rgba(2,6,23,0.04)}
+    .calc-box h2{margin:.2rem 0 .6rem;color:var(--calc-accent);font-size:1.1rem}
+    .calc-box p{margin:0;color:var(--text);line-height:1.6}
+
+    /* Analysis Section (the snippet you provided) */
+    section.analysis{margin:30px auto;max-width:700px;background:#ffffff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+    .analysis-summary{font-size:1rem;margin:0 0 12px;color:var(--muted)}
+    .analysis-title{font-size:1rem;margin:.6rem 0;color:var(--accent);font-weight:700}
+    .analysis-details{margin:0 0 0 1.1rem;padding-left:1rem;color:var(--text)}
+    .analysis-details li{margin:8px 0;line-height:1.45}
+
+    /* Insights & Strategies */
+    .insights{margin:20px auto;max-width:700px;background:#f8fafc;padding:18px;border-radius:10px;border-left:6px solid var(--accent)}
+    .insights h2{margin-top:0;color:var(--accent)}
+    .strategies{margin:20px auto;max-width:700px;background:#ecfdf5;padding:18px;border-radius:10px;border-left:6px solid var(--success)}
+    .strategies h2{margin-top:0;color:var(--success)}
+
+     .site-footer {
+    background: black;
+    color: #e5e7eb;
+    padding-top: 2rem;
+    margin-top: 3rem;
+  }
+
+  .footer-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-container {
+      grid-template-columns: 1.5fr 1fr 1fr;
+    }
+  }
+
+  .footer-about h3 {
+    color: #facc15; /* Yellow logo highlight */
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  .footer-about p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .footer-links h4,
+  .footer-contact h4 {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: #facc15;
+  }
+
+  .footer-links ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-links li {
+    margin-bottom: 0.4rem;
+  }
+
+  .footer-links a {
+    color: #e5e7eb;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .footer-links a:hover {
+    text-decoration: underline;
+    color: #facc15;
+  }
+
+  .footer-contact p {
+    font-size: 0.9rem;
+    margin: 0.3rem 0;
+  }
+
+  .footer-bottom {
+    text-align: center;
+    border-top: 1px solid #374151;
+    margin-top: 2rem;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: #9ca3af;
+  }
+
+  .footer-logo {
+    max-width: 1200px;
+    margin: 0 auto;
+
+  }
+
+  /* Logo section */
+.footer-logo img {
+  height: 60px;
+  width: auto;
+  display: block;
+  margin-bottom: 1rem;
+}
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav>
+    <div class="logo"><img src="./Sun King_New_Logo-01.png" alt="Sun King logo"></div>
+    <div class="menu-toggle" onclick="document.querySelector('nav ul').classList.toggle('show')">
+      <span style="width:22px;height:3px;background:#111;display:block;border-radius:2px"></span>
+      <span style="width:18px;height:3px;background:#111;display:block;border-radius:2px"></span>
+      <span style="width:14px;height:3px;background:#111;display:block;border-radius:2px"></span>
+    </div>
+    <ul>
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="./Adoption.html">Adoption</a></li>
+      <li><a href="./Accuracy.html">Accuracy</a></li>
+       <li><a href="./Efficiency.html">Efficiency</a></li>
+      <li><a href="./Strategy.html">Strategy</a></li>
+      <li><a href="./kpi.html">KPIs</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <header><h1>Adoption Growth Analysis</h1></header>
+
+    <!-- Data Table -->
+    <div class="table-container">
+      <h2>Adoption & Efficiency Data</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Total Agents</th>
+              <th>Active Users</th>
+              <th>Adoption Rate (%)</th>
+              <th>Manual Data Accuracy</th>
+              <th>Digital Data Accuracy</th>
+              <th>Avg Time Saved (hrs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Jan</td><td>500</td><td>150</td><td>30%</td><td>68%</td><td>91%</td><td>0.8</td></tr>
+            <tr><td>Feb</td><td>500</td><td>250</td><td>50%</td><td>70%</td><td>92%</td><td>1.2</td></tr>
+            <tr><td>Mar</td><td>500</td><td>275</td><td>55%</td><td>72%</td><td>92%</td><td>1.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-container">
+      <div class="chart-title">Adoption Trend</div>
+      <div id="lineChart" style="width:100%;height:320px;"></div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">Adoptions vs Non-Adoptions</div>
+      <div id="barChart" style="width:100%;height:320px;"></div>
+    </div>
+
+    <!-- Calculation box -->
+    <div class="calc-box" aria-labelledby="calc-title">
+      <h2 id="calc-title">Adoption Growth Calculation</h2>
+      <p>
+        Jan adoption: 30% <br>
+        Mar adoption: 55% <br><br>
+        Growth (percentage points) = 55% – 30% = <strong>25 points</strong><br>
+        Relative growth = (55 – 30) ÷ 30 × 100 = <strong>83.3% growth</strong><br><br>
+        Adoption almost doubled over 3 months — drivers include structured training, incentives, improved user experience, and positive feedback loops in the field.
+      </p>
+    </div>
+
+    <!-- Analysis snippet you provided (now included) -->
+    <section class="analysis" aria-labelledby="analysis-heading">
+      <p class="analysis-summary">
+        Adoption nearly doubled within three months, showing a significant upward trend in usage and acceptance.
+      </p>
+
+      <h3 class="analysis-title" id="analysis-heading">Reasons for Non-Adoption</h3>
+      <ul class="analysis-details">
+        <li>Lack of awareness or product knowledge</li>
+        <li>Perceived complexity of onboarding</li>
+        <li>Limited trust in new systems</li>
+        <li>Cost concerns compared to alternatives</li>
+      </ul>
+
+      <h3 class="analysis-title">Strategies to Increase Adoption</h3>
+      <ul class="analysis-details">
+        <li>Conduct regular training and awareness sessions for agents and customers</li>
+        <li>Improve user experience by simplifying onboarding steps</li>
+        <li>Offer trial periods or incentives to encourage first-time usage</li>
+        <li>Strengthen trust with transparent communication and success stories</li>
+        <li>Provide continuous support and quick resolution of queries</li>
+      </ul>
+    </section>
+
+    
+
+    
+
+   <!-- Footer -->
+<footer class="site-footer">
+  
+  <div class="footer-container">
+    <!-- Left: Logo / About -->
+    
+    <div class="footer-about">
+      <h3>🌍 Sun King</h3>
+      <p>Driving digital transformation in Togo by empowering field agents with tools for efficiency, accuracy, and impact.</p>
+    </div>
+
+    <!-- Middle: Navigation -->
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="./Accuracy.html">Home</a></li>
+        <li><a href="./Adoption.html">Adoption</a></li>
+        <li><a href="./Accuracy.html">Accuracy</a></li>
+        <li><a href="./Efficiency.html">Efficiency</a></li>
+        <li><a href="./Strategy.html">Strategy</a></li>
+        <li><a href="./kpi.html">KPIs</a></li>
+      </ul>
+    </div>
+
+    <!-- Right: Team Members -->
+    <div class="footer-contact">
+      <h4>Team Members</h4>
+      <p> Sedjro Dannon - Lead</p>
+      <p> Isaac Munuhe</p>
+      <p> Pauline Nekesa Simiyu</p>
+      <p> Rukayya Giwa</p>
+      <P>Emmanuel Nwanbuogor</P>
+
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="footer-bottom">
+    <p>© 2025 Sun King. All rights reserved.</p>
+    <div class="footer-logo">
+      <img src="./Sun King_New_Logo-03.png" alt="Sun King Logo">
+    </div>
+  </div>
+</footer>
+
+  <!-- Plotly charts -->
+  <script>
+    // Data
+    const months = ["Jan","Feb","Mar"];
+    const adoption = [30,50,55];    // adoption percentages
+    const nonAdoptions = adoption.map(v => 100 - v); // computed non-adoptions [70,50,45]
+
+    // Line chart (adoption trend)
+    const lineTrace = {
+      x: months,
+      y: adoption,
+      type: 'scatter',
+      mode: 'lines+markers',
+      marker: { size: 8, color: '#1d4ed8' },
+      line: { width: 3, color: '#1d4ed8' },
+      name: 'Adoption %'
+    };
+    const lineLayout = {
+      margin: { t: 40, r: 18, l: 50, b: 40 },
+      xaxis: { title: 'Month' },
+      yaxis: { title: 'Adoption (%)', range: [0,100] },
+      showlegend: false
+    };
+    Plotly.newPlot('lineChart', [lineTrace], lineLayout, {responsive:true});
+
+    // Grouped bar chart (adoption vs non-adoption)
+    const barTrace1 = { x: months, y: adoption, type: 'bar', name: 'Adoptions', marker: { color: '#10b981' } };
+    const barTrace2 = { x: months, y: nonAdoptions, type: 'bar', name: 'Non-Adoptions', marker: { color: '#ef4444' } };
+    const barLayout = {
+      barmode: 'group',
+      margin: { t: 40, r: 18, l: 50, b: 40 },
+      xaxis: { title: 'Month' },
+      yaxis: { title: 'Rate (%)', range: [0,100] }
+    };
+    Plotly.newPlot('barChart', [barTrace1, barTrace2], barLayout, {responsive:true});
+  </script>
+</body>
+</html>

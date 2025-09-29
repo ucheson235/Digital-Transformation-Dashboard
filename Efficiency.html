@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sun King – Time Efficiency Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #dbeafe);
+      color: #111827;
+    }
+    .page-wrapper { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffcc00;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    /* Navbar */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffcc00;
+      padding: 2rem 10rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav .logo {
+      display: flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: bold;
+      color: black;
+    }
+    nav .logo img {
+      height: 40px;
+      margin-right: 8px;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0 ;
+      gap: 2rem;
+    }
+    nav ul li a {
+      text-decoration: none;
+      color: black;
+      font-weight: bold;
+      transition: color 0.2s;
+      
+    }
+    nav ul li a:hover {
+      color: #ffcc00;
+      background-color: black;
+      padding: 1rem;
+      border-radius: 100px;
+    }
+
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: black;
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    @media (max-width: 768px) {
+      nav ul {
+        display: none;
+        flex-direction: column;
+        background: #ffcc00;
+        position: absolute;
+        top: 60px;
+        right: 0;
+        width: 200px;
+        padding: 1rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      }
+      nav ul.show {
+        display: flex;
+      }
+      .menu-toggle {
+        display: flex;
+      }
+    }
+    header { text-align: center; padding: 1.5rem; background: #f9fafb; border-radius: 8px; margin: 1.25rem 0; }
+    header h1 { color: #1e3a8a; margin-bottom: 0.5rem; }
+    header p { color: #6b7280; }
+    section { margin: 1.5rem 0; }
+    .card { background: #fff; border-radius: 10px; padding: 1.5rem; box-shadow: 0 6px 18px rgba(16,24,40,0.06); margin-bottom: 1rem; }
+    h2 { color: #1e3a8a; margin-bottom: 0.75rem; }
+    ul { padding-left: 1.2rem; }
+    li { margin-bottom: 0.6rem; line-height: 1.5; }
+    .chart-box { background: #fff; border-radius: 10px; padding: 1rem; box-shadow: 0 6px 18px rgba(16,24,40,0.06); margin-top:1rem; }
+    .chart-title { font-weight: 700; color: #1e3a8a; margin-bottom: 0.5rem; }
+    .site-footer { background: black; color: #e5e7eb; padding-top: 2rem; margin-top: 3rem; }
+    .footer-container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 2rem; padding: 0 1rem; }
+    @media (min-width: 768px) { .footer-container { grid-template-columns: 1.5fr 1fr 1fr; } }
+    .footer-about h3, .footer-links h4, .footer-contact h4 { color: #facc15; margin-bottom: 0.5rem; }
+    .footer-links ul { list-style: none; padding: 0; margin: 0; }
+    .footer-links li { margin-bottom: 0.4rem; }
+    .footer-links a { color: #e5e7eb; text-decoration: none; }
+    .footer-links a:hover { color: #facc15; text-decoration: underline; }
+    .footer-contact p { margin: 0.3rem 0; }
+    .footer-bottom { text-align: center; border-top: 1px solid #374151; margin-top: 2rem; padding: 1rem; font-size: 0.85rem; color: #9ca3af; }
+    .footer-logo img { height: 60px; display: block; margin: 0 auto 1rem auto; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">
+      <img src="./Sun King_New_Logo-01.png" alt="Logo"> 
+    </div>
+    <div class="menu-toggle" onclick="document.querySelector('nav ul').classList.toggle('show')">
+      <span></span><span></span><span></span>
+    </div>
+    <ul>
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="./Adoption.html">Adoption</a></li>
+      <li><a href="./Accuracy.html">Accuracy</a></li>
+       <li><a href="./Efficiency.html">Efficiency</a></li>
+      <li><a href="./Strategy.html">Strategy</a></li>
+      <li><a href="./kpi.html">KPIs</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <header>
+      <h1>Impact on Time Efficiency</h1>
+      <p>How adoption of digital tools affects average time saved per report.</p>
+    </header>
+
+    <section class="card">
+      <h2>Avg Time Saved Per Report</h2>
+      <ul>
+        <li>Jan: 0.8 hrs</li>
+        <li>Feb: 1.2 hrs</li>
+        <li>Mar: 1.5 hrs</li>
+      </ul>
+      <p>Adoption increased from 30% → 55% over 3 months. Time saved increased by <strong>87.5%</strong>.</p>
+      <p>Calculation: ((1.5 - 0.8)/0.8) × 100 = 87.5%</p>
+      <p>✅ Higher adoption → more agents benefit from automation → reduced reporting time.</p>
+    </section>
+
+    <section class="chart-box">
+      <div class="chart-title">Time Saved vs Adoption Rate</div>
+      <div id="timeEfficiencyChart" style="height:350px;"></div>
+    </section>
+  </div>
+
+  <section class="card">
+  <h2>Strategies to Save More Time</h2>
+  <ul>
+    <li>Increase adoption through training, awareness, and incentives.</li>
+    <li>Automate more tasks: reporting, workflows, notifications.</li>
+    <li>Optimize tools: faster UI, integrated systems, pre-filled forms.</li>
+    <li>Eliminate bottlenecks by analyzing time spent per task.</li>
+    <li>Continuously gather feedback and improve digital tools.</li>
+  </ul>
+</section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-about">
+        <h3>🌍 Sun King</h3>
+        <p>Driving digital transformation in Togo by empowering field agents with tools for efficiency, accuracy, and impact.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+           <li><a href="./index.html">Home</a></li>
+            <li><a href="./Adoption.html">Adoption</a></li>
+            <li><a href="./Accuracy.html">Accuracy</a></li>
+            <li><a href="./Efficiency.html">Efficiency</a></li>
+            <li><a href="./Strategy.html">Strategy</a></li>
+            <li><a href="./kpi.html">KPIs</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <h4>Team Members</h4>
+        <p>Sedjro Dannon - Lead</p>
+        <p>Isaac Munuhe</p>
+        <p>Pauline Nekesa Simiyu</p>
+        <p>Rukayya Giwa</p>
+        <p>Emmanuel Nwanbuogor</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Sun King. All rights reserved.</p>
+      <div class="footer-logo">
+        <img src="./Sun King_New_Logo-01.png" alt="Sun King Logo">
+      </div>
+    </div>
+  </footer>
+
+  <!-- Chart Script -->
+  <script>
+    const months = ['Jan', 'Feb', 'Mar'];
+    const timeSaved = [0.8, 1.2, 1.5]; // hours
+    const adoptionRate = [30, 42.5, 55]; // adoption %
+
+    const trace1 = {
+      x: months,
+      y: timeSaved,
+      type: 'bar',
+      name: 'Time Saved (hrs)',
+      marker: { color: '#facc15' },
+      text: timeSaved.map(t => t + ' hrs'),
+      textposition: 'auto'
+    };
+
+    const trace2 = {
+      x: months,
+      y: adoptionRate,
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: 'Adoption Rate (%)',
+      yaxis: 'y2',
+      line: { color:'#2563eb', width:3 },
+      marker: { size:8, color:'#2563eb' }
+    };
+
+    const layout = {
+      margin:{ t:30,l:50,r:50,b:50 },
+      yaxis: { title: 'Time Saved (hrs)' },
+      yaxis2: { title: 'Adoption Rate (%)', overlaying: 'y', side: 'right', range:[0,100] },
+      xaxis: { title: 'Month' },
+      legend: { x:0.1, y:1.1, orientation:'h' },
+      title: 'Impact of Adoption on Time Efficiency'
+    };
+
+    Plotly.newPlot('timeEfficiencyChart',[trace1,trace2],layout);
+  </script>
+</body>
+</html>

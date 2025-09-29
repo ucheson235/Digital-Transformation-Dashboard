@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sun King – Digital Transformation Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body {
+  margin: 0;
+  font-family: 'Inter', Arial, sans-serif;
+  background: linear-gradient(135deg, #f0f4f8, #dbeafe);
+}
+
+
+
+
+
+    /* Max-width wrapper */
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem; /* keeps breathing room on smaller screens */
+    }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffcc00;
+      padding: 2rem 10rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav .logo {
+      display: flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: bold;
+      color: black;
+    }
+    nav .logo img {
+      height: 40px;
+      margin-right: 8px;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0 ;
+      gap: 2rem;
+    }
+    nav ul li a {
+      text-decoration: none;
+      color: black;
+      font-weight: bold;
+      transition: color 0.2s;
+      
+    }
+    nav ul li a:hover {
+      color: #ffcc00;
+      background-color: black;
+      padding: 1rem;
+      border-radius: 100px;
+    }
+
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: black;
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    @media (max-width: 768px) {
+      nav ul {
+        display: none;
+        flex-direction: column;
+        background: #ffcc00;
+        position: absolute;
+        top: 60px;
+        right: 0;
+        width: 200px;
+        padding: 1rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      }
+      nav ul.show {
+        display: flex;
+      }
+      .menu-toggle {
+        display: flex;
+      }
+    }
+
+    header { text-align: center; padding: 1rem; background: #f9fafb; color: black; }
+    .container { padding: 1rem; }
+
+    /* KPI cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .card { background: white; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; }
+    .card h3 { font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .card p { font-size: 1.2rem; font-weight: bold; color: #1e3a8a; }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Table Styles */
+.table-container {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 2rem;
+  margin-top: 2rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.table-container h2 {
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  color: black;
+}
+
+.table-wrapper {
+  overflow-x: auto; /* makes table scrollable on mobile */
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+table th, table td {
+  padding: 0.6rem;
+  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+table thead {
+  background: #f3f4f6;
+  font-weight: bold;
+}
+
+table tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+    @media (min-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .chart-container {
+      background: white;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-container h2 { font-size: 1rem; margin-bottom: 0.5rem; color: #111827; }
+    .chart-container canvas { flex: 1; max-height: 240px; }
+
+    .summary {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 2rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    max-width: 1200px;       /* same width as dashboard */
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+
+  .summary h2 {
+    font-size: 1.6rem;
+    color: #111827; /* dark neutral */
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .summary h3 {
+    font-size: 1.2rem;
+    margin: 1.2rem 0 0.5rem;
+    color: #111827;
+    border-left: 4px solid #444; /* neutral accent */
+    padding-left: 0.5rem;
+  }
+
+  .summary .intro,
+  .summary .closing {
+    font-size: 1rem;
+    color: #374151;
+    margin-bottom: 1rem;
+  }
+
+  .summary ul {
+    margin-left: 1.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .summary li {
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+    color: #111827;
+  }
+
+    .site-footer {
+    background: black;
+    color: #e5e7eb;
+    padding-top: 2rem;
+    margin-top: 3rem;
+  }
+
+  .footer-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-container {
+      grid-template-columns: 1.5fr 1fr 1fr;
+    }
+  }
+
+  .footer-about h3 {
+    color: #facc15; /* Yellow logo highlight */
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  .footer-about p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .footer-links h4,
+  .footer-contact h4 {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: #facc15;
+  }
+
+  .footer-links ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-links li {
+    margin-bottom: 0.4rem;
+  }
+
+  .footer-links a {
+    color: #e5e7eb;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .footer-links a:hover {
+    text-decoration: underline;
+    color: #facc15;
+  }
+
+  .footer-contact p {
+    font-size: 0.9rem;
+    margin: 0.3rem 0;
+  }
+
+  .footer-bottom {
+    text-align: center;
+    border-top: 1px solid #374151;
+    margin-top: 2rem;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: #9ca3af;
+  }
+
+  .footer-logo {
+    max-width: 1200px;
+    margin: 0 auto;
+
+  }
+
+  /* Logo section */
+.footer-logo img {
+  height: 60px;
+  width: auto;
+  display: block;
+  margin-bottom: 1rem;
+}
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">
+      <img src="./Sun King_New_Logo-01.png" alt="Logo">
+      
+    </div>
+    <div class="menu-toggle" onclick="document.querySelector('nav ul').classList.toggle('show')">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="./Adoption.html">Adoption</a></li>
+      <li><a href="./Accuracy.html">Accuracy</a></li>
+       <li><a href="./Efficiency.html">Efficiency</a></li>
+      <li><a href="./Strategy.html">Strategy</a></li>
+      <li><a href="./kpi.html">KPIs</a></li>
+     
+    </ul>
+  </nav>
+
+  <!-- Page Wrapper with max width -->
+    
+
+
+       
+             <div class="page-wrapper">
+    <header>
+      <h1>Digital Transformation Dashboard (Togo)</h1>
+    </header>
+    <div class="container">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="card"><h3>Adoption (Mar)</h3><p>55%</p></div>
+        <div class="card"><h3>Growth Jan→Mar</h3><p>+25 pts (83%)</p></div>
+        <div class="card"><h3>Accuracy</h3><p>92% vs 72%</p></div>
+        <div class="card"><h3>Avg Time Saved</h3><p>1.5 hrs</p></div>
+        <div class="card"><h3>Efficiency Gain</h3><p>+87.5%</p></div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h2>Adoption Rate Over Time</h2>
+          <canvas id="adoptionChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+          <h2>Avg Time Saved per Report</h2>
+          <canvas id="timeChart"></canvas>
+        </div>
+
+        <div class="chart-container" style="grid-column: span 2;">
+          <h2>Manual vs Digital Accuracy</h2>
+          <canvas id="accuracyChart"></canvas>
+        </div>
+      </div>
+
+
+      <!-- Data Table -->
+<div class="table-container">
+  <h2>Adoption & Efficiency Data</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Total Agents</th>
+          <th>Active Users</th>
+          <th>Adoption Rate (%)</th>
+          <th>Manual Data Accuracy</th>
+          <th>Digital Data Accuracy</th>
+          <th>Avg Time Saved (hrs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Jan</td>
+          <td>500</td>
+          <td>150</td>
+          <td>30%</td>
+          <td>68%</td>
+          <td>91%</td>
+          <td>0.8</td>
+        </tr>
+        <tr>
+          <td>Feb</td>
+          <td>500</td>
+          <td>250</td>
+          <td>50%</td>
+          <td>70%</td>
+          <td>92%</td>
+          <td>1.2</td>
+        </tr>
+        <tr>
+          <td>Mar</td>
+          <td>500</td>
+          <td>275</td>
+          <td>55%</td>
+          <td>72%</td>
+          <td>92%</td>
+          <td>1.5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+      <!-- Executive Summary -->
+     <!-- Recommendations Section -->
+<div class="summary">
+  <h2>📊 Strategic Summary & Recommendations</h2>
+  <p class="intro">
+    The digital rollout is already delivering measurable impact with higher accuracy and significant time savings. 
+    However, adoption remains moderate, which limits the full potential of transformation. 
+    Below are the key findings and actionable recommendations.
+  </p>
+
+  <div class="highlights">
+    <h3>Key Highlights</h3>
+    <ul>
+      <li>Adoption increased 83% from Jan–Mar (30% → 55%), but still below target levels.</li>
+      <li>Digital accuracy is consistently higher (20–24%) than manual methods (91–92% vs 68–72%).</li>
+      <li>Average time saved per report rose from 0.8 hrs → 1.5 hrs (+87.5%).</li>
+    </ul>
+  </div>
+
+  <div class="recommendations">
+    <h3>Recommendations</h3>
+    <ul>
+      <li> Launch structured training programs to build user confidence and reduce barriers.</li>
+      <li> Introduce incentives (recognition, rewards) to encourage consistent adoption.</li>
+      <li> Simplify the platform’s user experience (UX) and adopt a champion model for peer advocacy.</li>
+      <li> Establish a continuous feedback loop to identify usability gaps and make rapid improvements.</li>
+      <li> Broaden KPI tracking beyond usage → focus on accuracy, efficiency, customer impact, retention, and cost savings.</li>
+    </ul>
+  </div>
+
+  <p class="closing">
+    Insight: Early adopters provide valuable feedback that builds trust, improves usability, 
+    and accelerates broader adoption across the organization.
+  </p>
+</div>
+</div>
+</div> <!-- End of page-wrapper -->
+
+     
+
+  <!-- Footer -->
+<footer class="site-footer">
+  
+  <div class="footer-container">
+    <!-- Left: Logo / About -->
+    
+    <div class="footer-about">
+      <h3>🌍 Sun King</h3>
+      <p>Driving digital transformation in Togo by empowering field agents with tools for efficiency, accuracy, and impact.</p>
+    </div>
+
+    <!-- Middle: Navigation -->
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./Accuracy.html">Accuracy</a></li>
+        <li><a href="./kpi.html">KPIs</a></li>
+        <li><a href="./Strategy.html">Strategies</a></li>
+        <li><a href="./Adoption.html">Adoption</a></li>
+        <li><a href="./Efficiency.html">Efficiency</a></li>
+      </ul>
+    </div>
+
+    <!-- Right: Team Members -->
+    <div class="footer-contact">
+      <h4>Team Members</h4>
+      <p> Sedjro Dannon - Lead</p>
+      <p> Isaac Munuhe</p>
+      <p> Pauline Nekesa Simiyu</p>
+      <p> Rukayya Giwa</p>
+      <P>Emmanuel Nwanbuogor</P>
+
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="footer-bottom">
+    <p>© 2025 Sun King. All rights reserved.</p>
+    <div class="footer-logo">
+      <img src="./Sun King_New_Logo-03.png" alt="Sun King Logo">
+    </div>
+  </div>
+</footer>
+
+  <!-- Charts Script -->
+  <script>
+    const data = {
+      labels: ["Jan", "Feb", "Mar"],
+      adoption: [30, 50, 55],
+      manual: [68, 70, 72],
+      digital: [91, 92, 92],
+      time: [0.8, 1.2, 1.5]
+    };
+
+    new Chart(document.getElementById("adoptionChart"), {
+      type: "line",
+      data: { labels: data.labels, datasets: [{ label: "Adoption %", data: data.adoption, borderColor: "#2563eb", backgroundColor: "#2563eb", fill: false, tension: 0.3 }] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new Chart(document.getElementById("timeChart"), {
+      type: "bar",
+      data: { labels: data.labels, datasets: [{ label: "Time Saved (hrs)", data: data.time, backgroundColor: "#16a34a" }] },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    new Chart(document.getElementById("accuracyChart"), {
+      type: "bar",
+      data: { labels: data.labels, datasets: [
+        { label: "Manual Accuracy %", data: data.manual, backgroundColor: "#f97316" },
+        { label: "Digital Accuracy %", data: data.digital, backgroundColor: "#0ea5e9" }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  </script>
+</body>
+</html>

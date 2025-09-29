@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sun King – Digital Transformation Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body {
+  margin: 0;
+  font-family: 'Inter', Arial, sans-serif;
+  background: linear-gradient(135deg, #f0f4f8, #dbeafe);
+}
+
+    /* Navbar */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffcc00;
+      padding: 2rem 10rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav .logo {
+      display: flex;
+      align-items: center;
+      font-size: 1rem;
+      font-weight: bold;
+      color: black;
+    }
+    nav .logo img {
+      height: 40px;
+      margin-right: 8px;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0 ;
+      gap: 2rem;
+    }
+    nav ul li a {
+      text-decoration: none;
+      color: black;
+      font-weight: bold;
+      transition: color 0.2s;
+      
+    }
+    nav ul li a:hover {
+      color: #ffcc00;
+      background-color: black;
+      padding: 1rem;
+      border-radius: 100px;
+    }
+
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: black;
+      margin: 4px 0;
+      border-radius: 2px;
+    }
+    @media (max-width: 768px) {
+      nav ul {
+        display: none;
+        flex-direction: column;
+        background: #ffcc00;
+        position: absolute;
+        top: 60px;
+        right: 0;
+        width: 200px;
+        padding: 1rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      }
+      nav ul.show {
+        display: flex;
+      }
+      .menu-toggle {
+        display: flex;
+      }
+    }
+
+    header { text-align: center; padding: 1rem; background: #f9fafb; color: black; }
+    .container { padding: 1.5rem; max-width: 1000px; margin: auto; }
+    h2 { color: #1e3a8a; margin-top: 2rem; }
+    .chart-container { background: white; border-radius: 12px; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .analysis-title { color: #1e40af; margin-top: 1.5rem; font-size: 1.2rem; }
+    .analysis-details { margin-left: 1.2rem; margin-top: 0.5rem; }
+    .analysis-details li { margin-bottom: 0.5rem; }
+    .analysis-summary { font-size: 1rem; margin-top: 1rem; background: #eef2ff; padding: 1rem; border-radius: 8px; }
+    .site-footer {
+    background: black;
+    color: #e5e7eb;
+    padding-top: 2rem;
+    margin-top: 3rem;
+  }
+
+  .footer-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 0 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-container {
+      grid-template-columns: 1.5fr 1fr 1fr;
+    }
+  }
+
+  .footer-about h3 {
+    color: #facc15; /* Yellow logo highlight */
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  .footer-about p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .footer-links h4,
+  .footer-contact h4 {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: #facc15;
+  }
+
+  .footer-links ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-links li {
+    margin-bottom: 0.4rem;
+  }
+
+  .footer-links a {
+    color: #e5e7eb;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .footer-links a:hover {
+    text-decoration: underline;
+    color: #facc15;
+  }
+
+  .footer-contact p {
+    font-size: 0.9rem;
+    margin: 0.3rem 0;
+  }
+
+  .footer-bottom {
+    text-align: center;
+    border-top: 1px solid #374151;
+    margin-top: 2rem;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: #9ca3af;
+  }
+
+  .footer-logo {
+    max-width: 1200px;
+    margin: 0 auto;
+
+  }
+
+  /* Logo section */
+.footer-logo img {
+  height: 60px;
+  width: auto;
+  display: block;
+  margin-bottom: 1rem;
+}
+  </style>
+</head>
+<body>
+    <!-- Navbar -->
+  <nav>
+    <div class="logo">
+      <img src="./Sun King_New_Logo-01.png" alt="Logo">
+      
+    </div>
+    <div class="menu-toggle" onclick="document.querySelector('nav ul').classList.toggle('show')">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <ul>
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="./Adoption.html">Adoption</a></li>
+      <li><a href="./Accuracy.html">Accuracy</a></li>
+       <li><a href="./Efficiency.html">Efficiency</a></li>
+      <li><a href="./Strategy.html">Strategy</a></li>
+      <li><a href="./kpi.html">KPIs</a></li>
+    </ul>
+  </nav>
+  <header>
+    <h1>Accuracy: Manual vs Digital</h1>
+  </header>
+
+  <div class="container">
+    <div class="chart-container">
+      <h2>Accuracy Trend (Jan – Mar)</h2>
+      <canvas id="accuracyChart"></canvas>
+    </div>
+
+    <h2>Accuracy Comparison & Calculations</h2>
+    <p class="analysis-summary">
+      Manual data accuracy ranged between 68% and 72% (Jan–Mar), while digital accuracy remained consistently high at 91–92%. 
+      This means digital accuracy is approximately <b>20–24% higher</b> and more stable than manual entry.
+    </p>
+
+    <h3 class="analysis-title">Reasons for Consistent Digital Accuracy</h3>
+    <ul class="analysis-details">
+      <li>Automated checks keep accuracy stable month-to-month</li>
+      <li>Systems apply the same validation rules every time, reducing variation</li>
+      <li>Digital tools integrate with structured databases, avoiding drift in accuracy</li>
+      <li>Consistency is achieved because the process doesn’t depend on individual user behavior</li>
+    </ul>
+
+    <h3 class="analysis-title">Why Manual Accuracy is Lower (but still 68–72%)</h3>
+    <ul class="analysis-details">
+      <li>Human input introduces small but regular errors (typos, omissions)</li>
+      <li>Accuracy varies with workload and attention but stays within range due to user experience</li>
+      <li>Lack of uniform validation causes some inconsistencies</li>
+      <li>Different individuals apply slightly different methods, limiting accuracy but preventing collapse</li>
+    </ul>
+  </div>
+
+  
+
+  <!-- Footer -->
+<footer class="site-footer">
+  
+  <div class="footer-container">
+    <!-- Left: Logo / About -->
+    
+    <div class="footer-about">
+      <h3>🌍 Sun King</h3>
+      <p>Driving digital transformation in Togo by empowering field agents with tools for efficiency, accuracy, and impact.</p>
+    </div>
+
+    <!-- Middle: Navigation -->
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./Adoption.html">Adoption</a></li>
+        <li><a href="./Accuracy.html">Accuracy</a></li>
+        <li><a href="./Strategy.html">Strategy</a></li>
+        <li><a href="./kpi.html">KPIs</a></li>
+        <li><a href="./Efficiency.html">Efficiency</a></li>
+      </ul>
+    </div>
+
+    <!-- Right: Team Members -->
+    <div class="footer-contact">
+      <h4>Team Members</h4>
+      <p> Sedjro Dannon - Lead</p>
+      <p> Isaac Munuhe</p>
+      <p> Pauline Nekesa Simiyu</p>
+      <p> Rukayya Giwa</p>
+      <P>Emmanuel Nwanbuogor</P>
+
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="footer-bottom">
+    <p>© 2025 Sun King. All rights reserved.</p>
+    <div class="footer-logo">
+      <img src="./Sun King_New_Logo-03.png" alt="Sun King Logo">
+    </div>
+  </div>
+</footer>
+
+  <script>
+  const ctx = document.getElementById('accuracyChart').getContext('2d');
+
+  // Data
+  const months = ['Jan', 'Feb', 'Mar'];
+  const manual = [68, 70, 72];
+  const digital = [91, 92, 92];
+  const gap = digital.map((val, i) => val - manual[i]); // Difference
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'Manual Accuracy %',
+          data: manual,
+          backgroundColor: '#f97316'
+        },
+        {
+          label: 'Digital Accuracy %',
+          data: digital,
+          backgroundColor: '#0ea5e9'
+        },
+        {
+          label: 'Accuracy Gap (Digital – Manual)',
+          data: gap,
+          type: 'line', // overlay line
+          borderColor: '#16a34a',
+          backgroundColor: '#16a34a',
+          yAxisID: 'y',
+          tension: 0.3,
+          fill: false,
+          borderWidth: 2,
+          pointRadius: 5,
+          pointBackgroundColor: '#16a34a'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Manual vs Digital Accuracy & Gap (Jan–Mar)',
+          color: '#1e3a8a',
+          font: { size: 18 }
+        },
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: function (context) {
+              if (context.dataset.type === 'line') {
+                return `Gap: ${context.raw}%`;
+              }
+              return `${context.dataset.label}: ${context.raw}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          title: { display: true, text: 'Accuracy %' }
+        },
+        x: { title: { display: true, text: 'Months' } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
